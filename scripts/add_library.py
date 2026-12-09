@@ -89,12 +89,27 @@ def latest_release_tag(library_dir: Path) -> str:
     return releases[0]
 
 
+def is_local(source: str) -> bool:
+    """Whether git would clone `source` from a local folder.
+
+    git refuses that for submodules unless file transport is allowed, which
+    this script does for its own commands only. A relative source resolves
+    against this repository's origin, which is a local folder in a test clone.
+    """
+    if source.startswith("../"):
+        origin = subprocess.run(
+            ["git", "remote", "get-url", "origin"],
+            cwd=REPO_ROOT,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+        source = origin or str(REPO_ROOT)
+    return Path(source).is_absolute() or source.startswith("file://")
+
+
 def add_submodule(name: str, source: str, tag: str | None) -> Path:
     library_dir = LIBRARY_ROOT / name
-    # git refuses to clone a submodule from a local path unless told to.
-    allow_local = (
-        ["-c", "protocol.file.allow=always"] if Path(source).is_absolute() else []
-    )
+    allow_local = ["-c", "protocol.file.allow=always"] if is_local(source) else []
     git(*allow_local, "submodule", "add", "--quiet", source, str(library_dir))
     relative_url = f"../{name}"
     if source != relative_url:
