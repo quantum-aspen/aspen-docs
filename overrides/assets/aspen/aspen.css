@@ -533,6 +533,38 @@
     line-height: 19.6px;
   }
 
+  /* Indentation: every level of the tree starts its text 16px right of
+   * the level above (24, 40, 56, 72px), as Starlight's nested groups step
+   * 17px, so rows at the same depth line up whatever their kind: a plain
+   * link, a group label, or a group with a page of its own. Top-level group
+   * labels sit at 24px like "Home"; the first level's lists keep their 8px
+   * margin above, deeper ones take 16px, and Material's own 12px list
+   * indent is dropped. */
+  .md-sidebar--primary nav[data-md-level="0"] > .md-nav__list > li > label.md-nav__link {
+    margin-left: 0;
+  }
+
+  .md-sidebar--primary nav[data-md-level]:not([data-md-level="0"]):not([data-md-level="1"]) {
+    margin-left: 16px;
+  }
+
+  [dir="ltr"] .md-sidebar--primary .md-nav[data-md-level] > .md-nav__list {
+    margin-left: 0;
+  }
+
+  /* A group with a page of its own ("Guides", a library's package page)
+   * puts its link in a container row beside the toggle. The container
+   * carries the row's inset, so the link inside adds none. */
+  .md-sidebar--primary .md-nav__list .md-nav__container > a.md-nav__link {
+    margin-left: 0;
+    padding-left: 0;
+  }
+
+  .md-sidebar--primary nav[data-md-level="0"] > .md-nav__list > li > .md-nav__container {
+    margin-left: 0;
+    padding-left: 8px;
+  }
+
   /* Footer: Starlight has no footer bar — the copyright sits on the page
    * background under the content column, 24px under the content. */
   .md-footer-meta__inner {
