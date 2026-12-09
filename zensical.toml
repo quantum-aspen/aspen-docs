@@ -1,0 +1,86 @@
+# ASPEN-NET documentation site: hand-written guides in docs/ plus the API
+# reference of every library, built from the library sources pinned under
+# libs/python/ (git submodules, one per library, each at a release tag).
+#
+# Add a library with `mise run add-library <repository>`, which edits the two
+# library lists below. Libraries never write the site's address: their
+# docstrings refer to objects by Python name.
+[project]
+site_name = "ASPEN-NET documentation"
+# PLACEHOLDER: the Cloudflare account's workers.dev subdomain is not known yet.
+# Replace "replace-with-account-subdomain" with it before the first deploy.
+# This is the one place the site's address is written; `mise run check-links`
+# reads it from here.
+site_url = "https://aspen-docs.replace-with-account-subdomain.workers.dev/"
+site_description = "Guides, tutorials and API reference for ASPEN-NET software."
+repo_url = "https://github.com/quantum-aspen/aspen-docs"
+docs_dir = "docs"
+strict = true
+copyright = "Copyright &copy; The ASPEN-NET Contributors"
+
+[project.validation]
+# Resolve links that start with / against docs/, so /guides/x.md is checked
+# like a relative link. Without it they are left as written and not checked.
+absolute_links_relative_to_docs = true
+
+[project.theme]
+variant = "modern"
+custom_dir = "overrides"
+logo = "assets/aspen/logo.png"
+favicon = "assets/aspen/favicon.png"
+language = "en"
+features = [
+  "navigation.sections",
+  "navigation.indexes",
+  "navigation.top",
+  "search.highlight",
+  "content.code.copy",
+]
+
+[project.theme.font]
+text = "Poppins"
+code = "Roboto Mono"
+
+[project.theme.palette]
+primary = "custom"
+accent = "custom"
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions."pymdownx.superfences"]
+[project.markdown_extensions."pymdownx.highlight"]
+[project.markdown_extensions."pymdownx.inlinehilite"]
+[project.markdown_extensions."pymdownx.details"]
+
+# Sidebar from the folder layout; .nav.yml files only set order and labels.
+[project.plugins.awesome-nav]
+
+# API reference: one page per module, at /api/<package>/, generated from the
+# library sources. A new module, class or function appears without any edit
+# here or in docs/.
+[project.plugins.api-autonav]
+modules = [
+  "libs/python/example-hello-world/src/hello_world",
+]
+nav_section_title = "API reference"
+api_root_uri = "api"
+
+[project.plugins.mkdocstrings.handlers.python]
+# Where the docstring reader finds each library's packages.
+paths = [
+  "libs/python/example-hello-world/src",
+]
+# Objects from outside ASPEN-NET resolve through their own inventories.
+inventories = ["https://docs.python.org/3/objects.inv"]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+docstring_style = "google"
+show_source = false
+show_root_heading = true
+show_signature_annotations = true
+separate_signature = true
+signature_crossrefs = true
+merge_init_into_class = true
