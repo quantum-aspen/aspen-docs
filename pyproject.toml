@@ -1,0 +1,20 @@
+[project]
+name = "aspen-docs"
+version = "0.1.0"
+description = "ASPEN-NET documentation: guides plus the API reference of every library."
+requires-python = ">=3.12"
+# Every docs tool is pinned exactly, so the parser and renderer cannot drift
+# between builds.
+dependencies = [
+  "zensical==0.1.6",
+  "mkdocstrings==1.0.8",
+  "mkdocstrings-python==2.0.11",
+  "griffe==2.4.1",
+]
+
+[dependency-groups]
+# scripts/site_config.py edits zensical.toml without losing its comments.
+dev = ["tomlkit==0.15.3"]
+
+[tool.uv]
+package = false

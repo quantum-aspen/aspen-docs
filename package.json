@@ -1,0 +1,8 @@
+{
+  "name": "aspen-docs",
+  "private": true,
+  "description": "Uploads the built ASPEN-NET documentation site to Cloudflare. The mise tasks run wrangler from here.",
+  "devDependencies": {
+    "wrangler": "4.172.1"
+  }
+}

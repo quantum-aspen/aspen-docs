@@ -1,0 +1,3 @@
+[submodule "libs/python/example-hello-world"]
+	path = libs/python/example-hello-world
+	url = ../example-hello-world

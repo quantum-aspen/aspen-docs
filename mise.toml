@@ -1,0 +1,76 @@
+min_version = "2026.6.1"
+
+[tools]
+uv = "0.13.13"
+python = "3.15.3"
+lychee = "0.24.2"
+node = "26.15.0"
+pnpm = "12.28.0"
+jq = "1.8.1"
+
+[env]
+# uv uses the Python that mise installs above, so its version is set only here.
+UV_PYTHON_PREFERENCE = "only-system"
+UV_PYTHON_DOWNLOADS = "never"
+
+[tasks.dev]
+description = "Serve the site locally, rebuilding it as pages change"
+run = "scripts/zensical.sh serve"
+
+[tasks.build]
+description = "Strict build into site/: fails on any broken link, anchor or API reference"
+# --clean: Zensical's build cache can keep removed objects in objects.inv.
+run = "scripts/zensical.sh build --clean --strict"
+
+[tasks.check-links]
+description = "Check every link, anchor and image in the built site with lychee"
+run = "scripts/check-links.sh"
+
+[tasks.check]
+description = "build, then check-links: what every pull request runs"
+run = [{ task = "build" }, { task = "check-links" }]
+
+[tasks.serve-built]
+description = "Build, then serve site/ through wrangler dev, as Cloudflare serves it"
+depends = ["build", "node-deps"]
+run = "pnpm exec wrangler dev --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false"
+
+[tasks.dev-with]
+description = "Serve the site with a local library checkout in place of its pinned release"
+usage = 'arg "<path>" help="The library checkout, which may not be on the site yet"'
+dir = "{{cwd}}"
+run = '"{{config_root}}/scripts/dev-with.sh" "$usage_path"'
+
+[tasks.deploy]
+description = "Upload site/ as the live site (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)"
+depends = ["node-deps"]
+run = "pnpm exec wrangler deploy"
+
+[tasks.preview]
+description = "Upload site/ as the Preview <name> and print its address"
+usage = 'arg "<name>" help="Preview name, such as pr-12 or example-hello-world-pr-3"'
+depends = ["node-deps"]
+run = 'scripts/preview.sh create "$usage_name"'
+
+[tasks.preview-delete]
+description = "Delete the Preview <name>"
+usage = 'arg "<name>"'
+depends = ["node-deps"]
+run = 'scripts/preview.sh delete "$usage_name"'
+
+[tasks.add-library]
+description = "Add a library: its submodule at the latest release, and its entries in zensical.toml"
+usage = '''
+arg "<repository>" help="A quantum-aspen repository name, or a local path or URL for testing"
+flag "--tag <tag>" help="Release tag to use instead of the latest"
+'''
+dir = "{{cwd}}"
+run = '''
+uv run --locked --project "{{config_root}}" python "{{config_root}}/scripts/add_library.py" \
+  "$usage_repository" ${usage_tag:+--tag "$usage_tag"}
+'''
+
+[tasks.node-deps]
+description = "Install wrangler from the lockfile"
+hide = true
+run = "pnpm install --frozen-lockfile --silent"
