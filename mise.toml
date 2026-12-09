@@ -14,7 +14,7 @@ UV_PYTHON_PREFERENCE = "only-system"
 UV_PYTHON_DOWNLOADS = "never"
 
 [tasks.dev]
-description = "Serve the site locally, rebuilding it as pages change"
+description = "Serve the site locally, rebuilding it as pages change (port: DOCS_PORT, default 8000)"
 run = "scripts/zensical.sh serve"
 
 [tasks.build]
@@ -31,12 +31,12 @@ description = "build, then check-links: what every pull request runs"
 run = [{ task = "build" }, { task = "check-links" }]
 
 [tasks.serve-built]
-description = "Build, then serve site/ through wrangler dev, as Cloudflare serves it"
+description = "Build, then serve site/ through wrangler dev, as Cloudflare serves it (port: DOCS_PORT, default 8787)"
 depends = ["build", "node-deps"]
-run = "pnpm exec wrangler dev --ip 127.0.0.1 --port 8787 --show-interactive-dev-session=false"
+run = "pnpm exec wrangler dev --ip 127.0.0.1 --port \"${DOCS_PORT:-8787}\" --show-interactive-dev-session=false"
 
 [tasks.dev-with]
-description = "Serve the site with a local library checkout in place of its pinned release"
+description = "Serve the site with a local library checkout in place of its pinned release (port: DOCS_PORT)"
 usage = 'arg "<path>" help="The library checkout, which may not be on the site yet"'
 dir = "{{cwd}}"
 run = '"{{config_root}}/scripts/dev-with.sh" "$usage_path"'
