@@ -1,0 +1,17 @@
+// The Cloudflare Worker that serves the built site (site/) as static files.
+// It has no server code. The account comes from CLOUDFLARE_ACCOUNT_ID, so no
+// account ID is written here.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "aspen-docs",
+  "compatibility_date": "2026-12-09",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page"
+  },
+  // The live site: https://aspen-docs.<account subdomain>.workers.dev/ until
+  // the move to docs.quantum-aspen.net (see the README).
+  "workers_dev": true,
+  // Previews: https://<preview name>-aspen-docs.<account subdomain>.workers.dev/
+  "preview_urls": true
+}
