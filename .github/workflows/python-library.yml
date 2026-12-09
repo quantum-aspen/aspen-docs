@@ -1,0 +1,176 @@
+# Reusable: the documentation workflow of every Python library. A library
+# calls it from its own .github/workflows/docs.yml:
+#
+#   on:
+#     pull_request:
+#       types: [opened, synchronize, reopened, closed]
+#     release:
+#       types: [published]
+#   jobs:
+#     docs:
+#       uses: quantum-aspen/aspen-docs/.github/workflows/python-library.yml@main
+#       with:
+#         library: <the library's repository name>
+#       secrets: inherit
+#       permissions:
+#         contents: read
+#         pull-requests: write
+#
+# What it does depends on the event in the library:
+# - pull request opened or updated: build the whole site with the pull
+#   request's code, publish it as the Preview <library>-pr-<number>, and
+#   comment the address on the pull request (one comment, kept up to date);
+# - pull request closed: delete that Preview;
+# - release published: tell aspen-docs (a `library-released` dispatch), which
+#   opens a pull request that moves the library to the new release.
+name: python-library
+
+on:
+  workflow_call:
+    inputs:
+      library:
+        description: The library's repository name, such as example-hello-world.
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.event_name == 'pull_request' && github.event.action != 'closed'
+    uses: quantum-aspen/aspen-docs/.github/workflows/build-site.yml@main
+    with:
+      library: ${{ inputs.library }}
+
+  preview:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    concurrency:
+      group: docs-preview-${{ github.repository }}-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    env:
+      PREVIEW_NAME: ${{ inputs.library }}-pr-${{ github.event.pull_request.number }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      # Pull requests from forks get no secrets: the build above still checks
+      # them, and only the Preview is skipped.
+      - name: Check for the Cloudflare secrets
+        id: secrets
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "available=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Cloudflare secrets (a pull request from a fork?), so no Preview."
+          fi
+
+      - name: Check out aspen-docs
+        if: steps.secrets.outputs.available
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: aspen-docs
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        if: steps.secrets.outputs.available
+        with:
+          working_directory: aspen-docs
+
+      - uses: actions/download-artifact@v8
+        if: steps.secrets.outputs.available
+        with:
+          name: site
+          path: aspen-docs/site
+
+      - name: Publish the Preview
+        id: preview
+        if: steps.secrets.outputs.available
+        working-directory: aspen-docs
+        run: mise run preview "$PREVIEW_NAME"
+
+      - uses: marocchino/sticky-pull-request-comment@v3
+        if: steps.secrets.outputs.available
+        with:
+          header: docs-preview
+          message: |
+            **Docs preview:** ${{ steps.preview.outputs.url }}
+
+            The whole documentation site, built with this pull request's code at ${{ github.event.pull_request.head.sha }}. It is updated on every push and deleted when the pull request closes.
+
+  delete-preview:
+    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      PREVIEW_NAME: ${{ inputs.library }}-pr-${{ github.event.pull_request.number }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - name: Check for the Cloudflare secrets
+        id: secrets
+        run: |
+          if [[ -n "$CLOUDFLARE_API_TOKEN" && -n "$CLOUDFLARE_ACCOUNT_ID" ]]; then
+            echo "available=true" >>"$GITHUB_OUTPUT"
+          else
+            echo "::notice::No Cloudflare secrets (a pull request from a fork?), so no Preview to delete."
+          fi
+
+      - uses: actions/checkout@v7
+        if: steps.secrets.outputs.available
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          path: aspen-docs
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        if: steps.secrets.outputs.available
+        with:
+          working_directory: aspen-docs
+
+      - name: Delete the Preview
+        if: steps.secrets.outputs.available
+        working-directory: aspen-docs
+        run: mise run preview-delete "$PREVIEW_NAME"
+
+      - uses: marocchino/sticky-pull-request-comment@v3
+        if: steps.secrets.outputs.available
+        with:
+          header: docs-preview
+          only_update: true
+          message: |
+            **Docs preview:** deleted when the pull request closed.
+
+  notify-release:
+    if: github.event_name == 'release' && github.event.action == 'published'
+    runs-on: ubuntu-24.04
+    steps:
+      # The default token cannot act on another repository, so the dispatch
+      # uses the organization's docs GitHub App.
+      - uses: actions/create-github-app-token@v3
+        id: app-token
+        with:
+          client-id: ${{ vars.DOCS_APP_CLIENT_ID }}
+          private-key: ${{ secrets.DOCS_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: aspen-docs
+
+      - name: Tell aspen-docs about the release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          DOCS_REPOSITORY: ${{ job.workflow_repository }}
+          LIBRARY: ${{ inputs.library }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          gh api "repos/$DOCS_REPOSITORY/dispatches" \
+            -f event_type=library-released \
+            -f "client_payload[library]=$LIBRARY" \
+            -f "client_payload[tag]=$TAG"

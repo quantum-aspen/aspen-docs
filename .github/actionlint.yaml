@@ -1,0 +1,12 @@
+# actionlint 1.7.12 predates two things these workflows use, so it reports
+# them as errors. Remove an entry once a newer actionlint knows it.
+paths:
+  .github/workflows/*.yml:
+    ignore:
+      # The job.workflow_* context (the reusable workflow's own repository
+      # and commit), documented under "job context" in GitHub's contexts
+      # reference.
+      - 'property "workflow_(repository|sha)" is not defined in object type'
+      # actions/create-github-app-token v3 replaced app-id with client-id.
+      - 'missing input "app-id" which is required by action "actions/create-github-app-token@v3"'
+      - 'input "client-id" is not defined in action "actions/create-github-app-token@v3"'

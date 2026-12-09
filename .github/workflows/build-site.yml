@@ -1,0 +1,61 @@
+# Reusable: build the whole site strictly, check its links, and pass the built
+# site on as the artifact "site".
+#
+# Called by docs.yml in this repository, and by python-library.yml on a
+# library's pull requests. When `library` is set, the calling repository's code
+# (the pull request) replaces that library's pinned submodule, or is added if
+# the site does not have the library yet, through `mise run check` with
+# DOCS_LIBRARY. Nothing is written back to aspen-docs.
+name: build-site
+
+on:
+  workflow_call:
+    inputs:
+      library:
+        description: The calling library's repository name, to build with its code (empty for none).
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      # The aspen-docs commit this workflow file came from, also when a
+      # library calls it, so the site and the workflow always match.
+      - name: Check out aspen-docs
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          submodules: true
+          path: aspen-docs
+          persist-credentials: false
+
+      - name: Check out the library's code
+        if: inputs.library != ''
+        uses: actions/checkout@v7
+        with:
+          path: library
+          persist-credentials: false
+
+      - uses: jdx/mise-action@v5
+        with:
+          working_directory: aspen-docs
+
+      # Other languages: their API builds (for example a JavaScript library's
+      # TypeDoc output under docs/api/) go here, before the check. None yet.
+
+      - name: Build strictly and check links
+        working-directory: aspen-docs
+        env:
+          DOCS_LIBRARY: ${{ inputs.library != '' && format('{0}/library', github.workspace) || '' }}
+        run: mise run check
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: aspen-docs/site
+          retention-days: 7
