@@ -1,0 +1,13 @@
+# Sidebar categories for the generated API reference. Names are the folders
+# under api/, one per library package. Entries show in this order.
+nav:
+  - Examples:
+      - hello_world
+  # A Rust crate's API docs live on docs.rs; the site links to them. serde
+  # stands in until ASPEN-NET has a crate of its own.
+  - serde (Rust example) on docs.rs: https://docs.rs/serde
+# A library not listed above is added after the listed entries, so a new
+# library shows up before anyone edits this file. Without this line it would
+# be left out of the sidebar, so set it here rather than relying on the
+# root .nav.yml.
+append_unmatched: true
