@@ -15,6 +15,7 @@ site_url() {
 }
 
 # Each plant: file | exact old text | new text (\n is a newline).
+# shellcheck disable=SC2016  # the backticks are Markdown, not commands
 declare -A PLANTS=(
   [relative-link]='docs/getting-started.md|(guides/greet-formally.md)|(guides/greet-formaly.md)'
   [anchor]='docs/guides/greet-formally.md|first-greeting.md#print-the-greeting|first-greeting.md#print-a-greeting'

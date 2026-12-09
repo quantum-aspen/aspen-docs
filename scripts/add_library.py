@@ -23,7 +23,13 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 import tomlkit
-from site_config import CONFIG_PATH, REPO_ROOT, SiteConfigError, add_library, load_config
+from site_config import (
+    CONFIG_PATH,
+    REPO_ROOT,
+    SiteConfigError,
+    add_library,
+    load_config,
+)
 
 ORGANIZATION = "quantum-aspen"
 LIBRARY_ROOT = Path("libs/python")
@@ -86,11 +92,19 @@ def latest_release_tag(library_dir: Path) -> str:
 def add_submodule(name: str, source: str, tag: str | None) -> Path:
     library_dir = LIBRARY_ROOT / name
     # git refuses to clone a submodule from a local path unless told to.
-    allow_local = ["-c", "protocol.file.allow=always"] if Path(source).is_absolute() else []
+    allow_local = (
+        ["-c", "protocol.file.allow=always"] if Path(source).is_absolute() else []
+    )
     git(*allow_local, "submodule", "add", "--quiet", source, str(library_dir))
     relative_url = f"../{name}"
     if source != relative_url:
-        git("config", "--file", ".gitmodules", f"submodule.{library_dir}.url", relative_url)
+        git(
+            "config",
+            "--file",
+            ".gitmodules",
+            f"submodule.{library_dir}.url",
+            relative_url,
+        )
         git("add", ".gitmodules")
     absolute_dir = REPO_ROOT / library_dir
     release = tag or latest_release_tag(absolute_dir)
