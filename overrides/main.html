@@ -1,0 +1,17 @@
+{#- ASPEN-NET look for Zensical, used through [project.theme] custom_dir in
+    zensical.toml. Ported from aspen-zensical-theme v0.1.6. -#}
+{% extends "base.html" %}
+
+{% block fonts %}
+  {{ super() }}
+  {#- Young Serif is the heading face; Poppins and Roboto Mono come from
+      theme.font in each site's config. Zensical's own font link omits
+      Poppins 600, which the sidebar labels, the active item and table heads
+      use, so it is loaded here alongside Young Serif. -#}
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600&family=Young+Serif&display=fallback">
+{% endblock %}
+
+{% block styles %}
+  {{ super() }}
+  <link rel="stylesheet" href="{{ 'assets/aspen/aspen.css' | url }}">
+{% endblock %}

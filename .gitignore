@@ -1,1 +1,9 @@
 .worktrees/
+.venv/
+.cache/
+site/
+node_modules/
+.wrangler/
+__pycache__/
+# Written by scripts/zensical.sh while a library checkout replaces its submodule.
+/zensical.with-library.toml

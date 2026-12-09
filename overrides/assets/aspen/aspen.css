@@ -1,0 +1,840 @@
+/* ASPEN-NET documentation look for Zensical's "modern" variant.
+ *
+ * It follows the ASPEN Starlight theme (aspen-docs-theme): a near-white page,
+ * Poppins for body text, Young Serif for headings, one blue accent, a plain
+ * white header with a hairline, Starlight's quiet sidebar and code blocks,
+ * and Starlight's typography scale (measured as computed styles on the
+ * Starlight demo, not read from its CSS). Every choice is a variable on
+ * :root, so a site can retune the look without touching rules.
+ *
+ * Sizes are in px on purpose: Zensical's root font is 20px and its typeset
+ * 14px, so rem and em would not land on the Starlight values (whose root
+ * is 16px).
+ *
+ * The layout boxes — page grid, header, sidebar, "On this page" and content
+ * rhythm — are measured the same way and pinned at every width from 800px up
+ * (v0.1.6); see the layout section.
+ */
+
+:root {
+  --aspen-accent: #2a6f97;
+  /* Darker accent for text, so links keep 4.5:1 contrast on the page colour. */
+  --aspen-accent-text: #1f5673;
+  --aspen-accent-low: #e3eef5;
+  --aspen-ink: #1b1b1b;
+  /* Body text: Starlight's soft grey (not ink), 16px at line-height 1.75. */
+  --aspen-body-color: #353841;
+  --aspen-body-size: 16px;
+  --aspen-body-lh: 1.75;
+  /* Sidebar links: the same grey; labels are ink at 16px, links 14px. */
+  --aspen-nav-link: #353841;
+  --aspen-nav-size: 14px;
+  --aspen-nav-lh: 1.4;
+  --aspen-page-bg: #f5f5f5;
+  --aspen-header-bg: #ffffff;
+  --aspen-hairline: #e6e6e6;
+  /* The sidebar's right edge, as in Starlight. */
+  --aspen-sidebar-edge: #edeef3;
+  /* Headings: Young Serif at Starlight's sizes, line-height 1.2. */
+  --aspen-h1-size: 38.4px;
+  --aspen-h2-size: 35px;
+  --aspen-h3-size: 29px;
+  --aspen-h4-size: 24px;
+  --aspen-heading-lh: 1.2;
+  /* The site title in the header: 1.1rem Young Serif in Starlight. */
+  --aspen-title-size: 17.6px;
+  --aspen-title-color: #23262f;
+  /* Code blocks: Starlight's near-white block with a hairline border. */
+  --aspen-code-bg: #f6f7f9;
+  --aspen-code-border: color-mix(in srgb, #c1c3c8, transparent 25%);
+  --aspen-code-fg: #353841;
+  --aspen-code-size: 14px;
+  --aspen-code-lh: 1.6;
+  /* Inline code: Starlight's neutral grey chip at 13px. */
+  --aspen-code-inline-bg: #edeef3;
+  --aspen-code-inline-size: 13px;
+  /* Table heads: Starlight's small caps-looking grey header row. */
+  --aspen-table-head-color: #555962;
+  --aspen-table-head-size: 12px;
+  --aspen-table-size: 15px;
+  /* The header search box: Starlight's white field with a grey border. */
+  --aspen-search-width: 352px;
+  --aspen-search-height: 40px;
+  --aspen-search-border: #c1c3c8;
+  --aspen-font-heading: 'Young Serif', Georgia, 'Times New Roman', serif;
+  /* Header gaps from 800px: logo to title text, and title to search box.
+   * Starlight's gaps are 16px below 1152px and 24px from there. The title
+   * gap is 8px less because this site's title text ("ASPEN-NET
+   * documentation") is 8px wider than Starlight's ("ASPEN-Net
+   * Documentation"), so the search box still lands where Starlight's does. */
+  --aspen-logo-gap: 16px;
+  --aspen-title-gap-end: 8px;
+}
+
+@media screen and (min-width: 1152px) {
+  :root {
+    --aspen-logo-gap: 24px;
+    --aspen-title-gap-end: 16px;
+  }
+}
+
+/* Zensical's documented way to set custom colours: on the children of :root. */
+:root > * {
+  --md-primary-fg-color: var(--aspen-accent);
+  --md-primary-fg-color--light: var(--aspen-accent-low);
+  --md-primary-fg-color--dark: var(--aspen-accent-text);
+  --md-accent-fg-color: var(--aspen-accent-text);
+  --md-accent-fg-color--transparent: var(--aspen-accent-low);
+  --md-typeset-a-color: var(--aspen-accent-text);
+  --md-default-bg-color: var(--aspen-page-bg);
+  --md-default-fg-color: var(--aspen-ink);
+  --md-code-bg-color: var(--aspen-code-inline-bg);
+}
+
+/* Body text: Starlight's grey at 16px/1.75 with normal tracking (Zensical
+ * ships ink-coloured text one step smaller and slightly tightened). */
+.md-typeset {
+  font-size: var(--aspen-body-size);
+  line-height: var(--aspen-body-lh);
+  color: var(--aspen-body-color);
+  letter-spacing: normal;
+}
+
+/* Headings: the serif display face at Starlight's sizes and line-height,
+ * with Starlight's normal tracking (Zensical tightens its headings).
+ * API object names (.doc-object-name) take the serif too, as in Starlight;
+ * Zensical renders them in the code face. */
+.md-typeset h1,
+.md-typeset h2,
+.md-typeset h3,
+.md-typeset h4 {
+  font-family: var(--aspen-font-heading);
+  font-weight: 400;
+  color: var(--aspen-ink);
+  letter-spacing: normal;
+}
+
+.md-typeset h1 { font-size: var(--aspen-h1-size); line-height: var(--aspen-heading-lh); }
+.md-typeset h2 { font-size: var(--aspen-h2-size); line-height: var(--aspen-heading-lh); }
+.md-typeset h3 { font-size: var(--aspen-h3-size); line-height: var(--aspen-heading-lh); }
+.md-typeset h4 { font-size: var(--aspen-h4-size); line-height: var(--aspen-heading-lh); }
+
+/* Content rhythm, as in Starlight: the block that follows carries the
+ * space (16px; headings more), and nothing adds space below. The h1 keeps
+ * a 48px bottom margin because Starlight reaches its 49px gap through the
+ * padding of two stacked content panels, which Material's single container
+ * does not have. Blocks nested in lists, admonitions or table cells keep
+ * their own tighter spacing. */
+.md-typeset h1 {
+  margin: 16px 0 48px;
+}
+
+.md-typeset h2 {
+  margin: 38.4px 0 0;
+}
+
+.md-typeset > p,
+.md-typeset > ul,
+.md-typeset > ol,
+.md-typeset > blockquote {
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
+.md-typeset pre,
+.md-typeset .admonition {
+  margin-top: 16px;
+  margin-bottom: 0;
+}
+
+.md-typeset .doc-object-name {
+  font-family: var(--aspen-font-heading);
+}
+
+/* The site title in the header: 1.1rem Young Serif, regular weight, in
+ * Starlight's near-ink grey (Zensical ships it bold, ink-black and
+ * tightened). The :first-child selector outranks the rule that bolds it. */
+.md-header__topic,
+.md-header .md-header__topic:first-child {
+  font-family: var(--aspen-font-heading);
+  font-weight: 400;
+  font-size: var(--aspen-title-size);
+  line-height: 1.75;
+  letter-spacing: normal;
+  color: var(--aspen-title-color);
+}
+
+/* Header: plain and white with a hairline, no shadow. */
+.md-header,
+.md-header--shadow {
+  background-color: var(--aspen-header-bg);
+  box-shadow: none;
+  border-bottom: 1px solid var(--aspen-hairline);
+}
+
+.md-header__button.md-logo img {
+  height: 2rem;
+}
+
+/* Header layout below 800px stays Zensical's own (menu button, title, search
+ * icon). Its items are only centred: the title's topics are absolutely
+ * positioned with a 30.8px line box in a 48px row, so they sat high. From
+ * 800px up the header is Starlight's row; see the layout section below. */
+.md-header__topic {
+  align-items: center;
+  height: 100%;
+}
+
+.md-source__repository {
+  display: none;
+}
+
+/* The header search box: Starlight's white 352×40 field with a grey
+ * hairline border, the magnifier and the word at the left and the keyboard
+ * shortcut as a grey chip at the right (Zensical ships a small grey-tinted
+ * button with no border). The search dialog itself stays Zensical's own. */
+.md-search__button {
+  width: var(--aspen-search-width);
+  height: var(--aspen-search-height);
+  background-color: var(--aspen-header-bg);
+  border: 1px solid var(--aspen-search-border);
+  border-radius: 8px;
+  color: var(--aspen-body-color);
+  line-height: 38px; /* the content box height (40px minus the 1px border
+    on each side): with no padding set, this centres the "Search" text's
+    line box in the button by line-height, not padding, as Starlight does;
+    previously "normal" left the text a line-height short of centred. */
+}
+
+.md-search .md-search__button::before {
+  width: 14px;
+  height: 14px;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%); /* was a fixed `top: 13px`, which assumed
+    an exact box height and put the icon 1px below true centre; this
+    tracks the box the same way ::after's chip already does. */
+  background-color: var(--aspen-body-color);
+}
+
+.md-search .md-search__button::after {
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 21px;
+  line-height: 21px;
+  padding: 0 6px;
+  background-color: var(--aspen-code-inline-bg);
+  color: var(--aspen-body-color);
+}
+
+/* Sidebar: the page colour with Starlight's hairline edge. The edge sits on
+ * the scroll wrapper, because the sidebar element itself is a short wrapper
+ * that its scrolling child overflows. */
+.md-sidebar--primary .md-sidebar__scrollwrap {
+  border-inline-end: 1px solid var(--aspen-sidebar-edge);
+}
+
+/* Sidebar: the current page is bold accent text with nothing behind it, as
+ * in Starlight (Zensical's default is a pale accent pill). The long selector
+ * outranks Zensical's own, which paints the pill. */
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active,
+.md-nav__item .md-nav__link--active code,
+.md-nav--primary .md-nav__item .md-nav__link--active,
+.md-nav--primary .md-nav__item .md-nav__link--active code {
+  color: var(--aspen-accent-text);
+  background-color: transparent;
+  font-weight: 600;
+}
+
+/* Sidebar links in Starlight's grey at 14px/1.4; group labels in ink, bold,
+ * and a step larger (16px), as in Starlight. */
+.md-nav__link {
+  color: var(--aspen-nav-link);
+  font-size: var(--aspen-nav-size);
+  line-height: var(--aspen-nav-lh);
+}
+
+/* Group/section headers that are a bare toggle with no page of their own
+ * (e.g. "Tutorials", "API reference"): a 16px/600 ink label, as in
+ * Starlight's top-level ".large" groups. A group that DOES have its own
+ * page (e.g. "Guides", an API package like "aspen_qlink") renders its <a>
+ * inside a .md-nav__container alongside the toggle — Starlight's parity
+ * element for that shape ("aspen-qlib") is NOT heading-styled, just a
+ * plain 14px link like any leaf, so that shape is deliberately left out
+ * of this rule (an earlier v0.1.5 draft added it here and over-corrected:
+ * verified against Starlight before settling on label-only). */
+.md-nav__item--section > .md-nav__link {
+  color: var(--aspen-ink);
+  font-weight: 600;
+  font-size: var(--aspen-body-size);
+}
+
+.md-nav__link:hover {
+  color: var(--aspen-accent-text);
+}
+
+/* "On this page": the heading in the serif face at 18px (Zensical ships it
+ * bold Poppins), the entries a step smaller than sidebar links and in the
+ * accent colour, as in Starlight. */
+.md-sidebar--secondary .md-nav__title {
+  font-family: var(--aspen-font-heading);
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 1.2;
+  color: var(--aspen-ink);
+}
+
+.md-sidebar--secondary .md-nav__link {
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--aspen-accent-text);
+}
+
+/* Content links are underlined, as in Starlight. */
+.md-typeset a:not(.md-button):not(.headerlink) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* Code blocks: a near-white block with a hairline border and square corners,
+ * as in Starlight (not Material's grey rounded fill), at Starlight's 14px.
+ * mkdocstrings signatures are excluded from the box: Starlight's signatures
+ * are plain text in the code face. */
+.md-typeset :not(.doc-signature) > pre > code {
+  background-color: var(--aspen-code-bg);
+  border: 1px solid var(--aspen-code-border);
+  border-radius: 0;
+  font-size: var(--aspen-code-size);
+  line-height: var(--aspen-code-lh);
+  color: var(--aspen-code-fg);
+}
+
+.md-typeset .doc-signature pre > code {
+  background-color: transparent;
+  font-size: var(--aspen-code-size);
+  line-height: var(--aspen-code-lh);
+  color: var(--aspen-code-fg);
+}
+
+/* Inline code: a neutral grey chip in the text colour it sits in, at
+ * Starlight's 13px (Zensical ships it 12.8px). Material tints the chip pale
+ * accent while a link around it is hovered or focused; that stays grey too. */
+.md-typeset code {
+  background-color: var(--aspen-code-inline-bg);
+  border-radius: 0;
+  font-size: var(--aspen-code-inline-size);
+  line-height: 1.75;
+}
+
+.md-typeset a:focus code,
+.md-typeset a:hover code {
+  background-color: var(--aspen-code-inline-bg);
+}
+
+/* Tables (API pages): Starlight's grey 12px header row with slight tracking,
+ * body cells a step under body size (15px), and its cell padding (6px 10px)
+ * on every side. The :not selector matches Zensical's own table rule, so the
+ * weight and padding land. */
+.md-typeset table:not([class]) th {
+  font-size: var(--aspen-table-head-size);
+  font-weight: 600;
+  color: var(--aspen-table-head-color);
+  letter-spacing: 0.04em;
+  padding: 6px 10px;
+}
+
+.md-typeset table:not([class]) td {
+  font-size: var(--aspen-table-size);
+  padding: 6px 10px;
+}
+
+/* Grid cards get the thin accent top border of the Starlight theme. */
+.md-typeset .grid.cards > ul > li,
+.md-typeset .grid > .card {
+  border-top: 3px solid var(--aspen-accent);
+  border-radius: 0.2rem;
+}
+
+/* ────────────────────────────────────────────────────────────────────────
+ * Layout boxes, measured as computed styles on the Starlight demo.
+ * Starlight's page is full-bleed: a 300px left sidebar from 800px up, a
+ * 300px "On this page" pane only from 1152px up (below that it is a bar
+ * above the content), the text column at most 720px. Zensical centres a
+ * 1220px grid and turns the left nav into a drawer below 1220px, so the
+ * same boxes are pinned here in three tiers. Breakpoints are written in px:
+ * a media query's em is the browser's 16px, not Zensical's 20px root.
+ *
+ *   >= 800px   header row, left nav column, content origin   (v0.1.4, now from 800)
+ *   >= 1152px  the "On this page" pane and the right-aligned text column
+ *   800-1151   the "On this page" bar (v0.1.6)
+ *   800-1219   Material's drawer undone, so the left nav is a column (v0.1.6)
+ *
+ * Below 800px Zensical's own mobile layout is kept; the header items are
+ * only centred (see the end of the file).
+ * ──────────────────────────────────────────────────────────────────────── */
+
+@media screen and (min-width: 800px) {
+  /* Page grid: full-bleed rows instead of the centred 1220px container,
+   * with Starlight's 24px page padding on the header row. */
+  .md-header__inner,
+  .md-main__inner {
+    max-width: none;
+    margin: 0;
+  }
+
+  .md-header__inner {
+    height: 63px; /* 64px header once the hairline border is added */
+    padding: 0 24px;
+  }
+
+  .md-main__inner {
+    margin-top: 0; /* the content starts right under the header */
+  }
+
+  /* The content column takes whatever the panes leave (Starlight's
+   * main pane); the text column inside it is set per tier below. */
+  .md-content {
+    flex: 1 1 0;
+    min-width: 0;
+    max-width: none;
+    margin: 0;
+  }
+
+  /* Header items, as in Starlight: the logo 29×32 in a 32px row at the left
+   * edge, the site title 16px after it, the search box right after the
+   * title, and the repository icon 24px from the right edge. Below 1220px
+   * Zensical hides the logo, shows a menu button instead, and below 960px
+   * swaps the search box for an icon and drops the repository link. */
+  .md-header__button.md-logo {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+
+  .md-header__button.md-logo img {
+    width: 29px;
+    height: 32px;
+  }
+
+  .md-header__button[for="__drawer"],
+  .md-header__button[for="__search"] {
+    display: none;
+  }
+
+  .md-search {
+    display: block;
+  }
+
+  .md-header__source {
+    display: block;
+  }
+
+  /* Zensical grows the title, which pushes the search box and the
+   * repository link to the right edge. The title's topics are absolutely
+   * positioned, so they give it no content width once it stops growing:
+   * the site topic becomes static and the page-topic overlay that fades in
+   * on scroll is hidden (Starlight shows the site title only). */
+  .md-header__title {
+    flex-grow: 0;
+    margin: 0 var(--aspen-title-gap-end) 0 var(--aspen-logo-gap);
+  }
+
+  .md-header__topic {
+    position: static;
+  }
+
+  .md-header__topic + .md-header__topic {
+    display: none;
+  }
+
+  .md-header__inner .md-header__source {
+    width: auto;
+    max-width: none;
+    margin-left: auto;
+  }
+
+  /* Left column: 300px wide, its tree padded 16px from the pane edge as in
+   * Starlight. At 1220px and up Material's script sets the sticky offset
+   * and the scroll height; below that the rules in the next block do. */
+  .md-sidebar--primary {
+    width: 300px;
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .md-sidebar--primary .md-sidebar__inner {
+    width: 268px; /* 16px gutter + Starlight's 252px tree */
+    padding: 0 0 0 16px;
+  }
+
+  .md-sidebar--primary .md-sidebar__inner > nav {
+    margin: 0;
+  }
+
+  /* Sidebar tree: 8px between top-level items, none between nested ones
+   * (Starlight indents the whole nested list instead). */
+  .md-sidebar--primary .md-nav__list {
+    row-gap: 8px;
+  }
+
+  .md-sidebar--primary .md-nav__list .md-nav__list {
+    row-gap: 0;
+  }
+
+  /* Top-level entries: 16px/600 in 32px rows, flush with the tree
+   * (Starlight's a.large); the typography itself is set above. Anchored to
+   * the root nav's own list (data-md-level="0") so it cannot also catch a
+   * plain link nested inside a group — ".md-nav__list > li > a" matches at
+   * every depth (any list-item's own list is still a ".md-nav__list"), so
+   * without that anchor a group's plain children ("Your first link",
+   * "Check a link's health") rendered at heading size too (the v0.1.5
+   * left-nav inversion Jasper found). */
+  .md-sidebar--primary nav[data-md-level="0"] > .md-nav__list > li > a.md-nav__link {
+    margin: 0;
+    padding: 4.8px 8px;
+    font-size: var(--aspen-body-size);
+    font-weight: 600;
+    line-height: 22.4px;
+  }
+
+  /* Group labels: a 22px row of ink text indented 8px, as in Starlight.
+   * The section stays Zensical's own collapsible one, so the chevron
+   * stays; only its box matches. */
+  .md-sidebar--primary .md-nav__list > li > label.md-nav__link {
+    margin: 0 0 0 8px;
+    padding: 0 8px;
+    line-height: 22.4px;
+  }
+
+  .md-sidebar--primary .md-nav__list > li.md-nav__item--section {
+    margin-top: 0; /* the 8px row gap above carries the group spacing */
+  }
+
+  /* Nested lists: the whole list indents 8px and sits 4px under the
+   * group label; its links are 14px in 28px rows (set above), each
+   * inset 8px from the list like Starlight's padded list items. The
+   * root nav carries data-md-level="0", so it is excluded. */
+  .md-sidebar--primary nav[data-md-level]:not([data-md-level="0"]) {
+    margin: 4px 0 0 8px;
+  }
+
+  .md-sidebar--primary .md-nav__list .md-nav__list .md-nav__link {
+    margin: 0 0 0 8px;
+    padding: 4.2px 8px;
+    line-height: 19.6px;
+  }
+
+  /* The inner span of a link carries its own taller line height, here for
+   * the active page's own headings that Zensical repeats as a secondary
+   * list inside the primary sidebar: pinned to the link's 19.6px. */
+  .md-sidebar--primary .md-nav__list .md-nav__list .md-nav__link .md-typeset {
+    line-height: 19.6px;
+  }
+
+  /* Footer: Starlight has no footer bar — the copyright sits on the page
+   * background under the content column, 24px under the content. */
+  .md-footer-meta__inner {
+    max-width: none;
+    margin: 0;
+    padding: 24px 24px 24px 316px; /* sidebar column + the text column's inset */
+  }
+
+  .md-footer-meta__inner .md-copyright {
+    margin-left: 0;
+  }
+}
+
+/* 800–1219px: Zensical's drawer is undone. Material turns the left nav into
+ * a fixed, hidden off-canvas drawer below 1220px (76.25em) and its script
+ * stops sizing it, so the column, its sticky offset and its scroll height
+ * are set here instead (what the script writes at 1220px and up: the header
+ * height, and the viewport less header and pane padding). The nav rules
+ * Material only applies at 1220px and up — sections always open and not
+ * clickable, no drawer title, no source link — are repeated with the same
+ * selectors, so the later rule wins at equal specificity. */
+@media screen and (min-width: 800px) and (max-width: 1219.98px) {
+  [dir="ltr"] .md-sidebar--primary {
+    left: auto;
+  }
+
+  .md-sidebar--primary {
+    position: sticky;
+    top: 64px;
+    z-index: auto;
+    height: 0;
+    background-color: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    border-radius: 0;
+    transform: none;
+    transition: none;
+  }
+
+  [data-md-toggle="drawer"]:checked ~ .md-container .md-sidebar--primary {
+    box-shadow: none;
+    transform: none;
+    transition: none;
+  }
+
+  [data-md-toggle="drawer"]:checked ~ .md-overlay {
+    width: 0;
+    height: 0;
+    opacity: 0;
+  }
+
+  .md-sidebar--primary .md-sidebar__scrollwrap {
+    position: static;
+    height: calc(100vh - 96px); /* header 64 + pane padding 2 × 16 */
+  }
+
+  .md-nav .md-nav__title[for="__drawer"],
+  .md-nav__source {
+    display: none;
+  }
+
+  .md-nav__item--nested.md-nav__item--section > .md-nav__link .md-nav__icon::after,
+  .md-nav__item--section > .md-nav__container > :nth-child(2) {
+    display: none;
+  }
+
+  [dir="ltr"] .md-nav__list .md-nav__item--section > .md-nav > .md-nav__list {
+    margin-left: 0;
+  }
+
+  .md-nav__item--section > .md-nav__link:not(.md-nav__container) {
+    pointer-events: none;
+  }
+
+  .md-nav__item--section > .md-nav {
+    display: block;
+    visibility: visible;
+    opacity: 1;
+  }
+
+  .md-nav__item--section > .md-nav > .md-nav__list > .md-nav__item {
+    padding: 0;
+  }
+}
+
+/* 800–1151px: no right pane. Starlight shows a collapsible "On this page"
+ * bar under the header, the width of the content column, and starts the
+ * content below it. Zensical's own pane is turned into that bar: its
+ * "On this page" title becomes the button (it is already a label for the
+ * pane's own checkbox) and its list the dropdown under it, open while the
+ * checkbox is checked. Material's script writes a sticky offset and a
+ * scroll height on the pane as inline styles, hence the two !important. The
+ * bar shows no "current heading" beside the button as Starlight's does:
+ * that needs script. */
+@media screen and (min-width: 800px) and (max-width: 1151.98px) {
+  .md-sidebar--secondary {
+    position: fixed;
+    top: 64px !important;
+    left: 300px;
+    right: 0;
+    z-index: 3;
+    width: auto;
+    height: 48px;
+    padding: 0;
+    background-color: var(--aspen-header-bg);
+    border-bottom: 1px solid var(--aspen-sidebar-edge);
+  }
+
+  .md-sidebar--secondary .md-sidebar__scrollwrap {
+    position: static;
+    display: block;
+    height: 48px !important;
+    overflow: visible;
+  }
+
+  .md-sidebar--secondary .md-sidebar-button__wrapper {
+    display: none;
+  }
+
+  .md-sidebar--secondary .md-sidebar__inner,
+  .md-sidebar--secondary [type="checkbox"]:checked ~ .md-sidebar__inner {
+    position: static;
+    width: auto;
+    max-height: none;
+    padding: 0;
+    overflow: visible;
+    background-color: transparent;
+    box-shadow: none;
+    opacity: 1;
+    pointer-events: auto;
+    transform: none;
+    transition: none;
+  }
+
+  .md-sidebar--secondary .md-nav--secondary {
+    margin: 0;
+  }
+
+  /* The button: Starlight's bordered 8px-radius pill, 34px tall, 16px in. */
+  .md-sidebar--secondary .md-nav__title {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: max-content;
+    height: 34px;
+    margin: 7px 0 0 16px;
+    padding: 0 8px 0 12px;
+    font-family: var(--aspen-font-body);
+    font-size: 13px;
+    line-height: 13px;
+    background-color: var(--aspen-header-bg);
+    color: var(--aspen-body-color);
+    border: 1px solid var(--aspen-search-border);
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  .md-sidebar--secondary [type="checkbox"]:checked ~ .md-sidebar__inner .md-nav__title {
+    color: var(--aspen-ink);
+    border-color: var(--aspen-accent);
+  }
+
+  /* The dropdown: a white panel under the bar, Starlight's soft shadow. */
+  .md-sidebar--secondary .md-nav__list {
+    display: none;
+    position: absolute;
+    top: 48px;
+    left: 0;
+    right: 0;
+    max-height: calc(100vh - 120px);
+    margin: -1px 0 0;
+    overflow-y: auto;
+    background-color: var(--aspen-header-bg);
+    border: 1px solid var(--aspen-sidebar-edge);
+    box-shadow: 0 8px 4px rgb(0 0 0 / 0.03), 0 5px 2px rgb(0 0 0 / 0.03), 0 3px 2px rgb(0 0 0 / 0.06), 0 1px 1px rgb(0 0 0 / 0.06);
+  }
+
+  .md-sidebar--secondary [type="checkbox"]:checked ~ .md-sidebar__inner .md-nav__list {
+    display: block;
+  }
+
+  .md-sidebar--secondary .md-nav__link {
+    margin: 0;
+    padding: 8px 16px;
+    height: auto;
+    font-size: 14px;
+    line-height: 17.5px;
+    color: var(--aspen-ink);
+  }
+
+  .md-sidebar--secondary .md-nav__link .md-ellipsis,
+  .md-sidebar--secondary .md-nav__link .md-typeset {
+    font-size: 14px;
+    line-height: 17.5px;
+  }
+
+  /* The content starts under the bar (header 64 + bar 48); its text
+   * column is left-aligned, at most 720px wide, with 16px each side.
+   * Jumps to a heading stop below the bar as well. */
+  .md-content {
+    margin-top: 48px;
+  }
+
+  .md-content__inner {
+    max-width: 720px;
+    margin-left: 16px;
+    margin-right: 16px;
+  }
+
+  .md-typeset :target {
+    --md-scroll-margin: 120px;
+  }
+}
+
+/* 1152px and up: the 300px "On this page" pane, as in Starlight. It grows
+ * past 300px by half the width over 1320px, and the text column (720px at
+ * most, 24px of panel padding each side) sits against it. */
+@media screen and (min-width: 1152px) {
+  .md-sidebar--secondary {
+    width: max(300px, calc(300px + (100% - 1320px) / 2));
+    padding-top: 16px;
+    padding-bottom: 16px;
+  }
+
+  .md-sidebar--secondary .md-sidebar__scrollwrap {
+    border-inline-start: 1px solid var(--aspen-hairline);
+  }
+
+  .md-sidebar--secondary .md-sidebar__inner {
+    width: auto;
+    padding: 0 16px;
+  }
+
+  .md-sidebar--secondary .md-sidebar__inner > nav {
+    margin-top: 0;
+    /* Starlight's list width: a quarter of the window less 380px. Starlight
+     * counts a classic 15px scrollbar in the window; Zensical's `vw` does
+     * not (its scrollbar-gutter is stable), so the 15px is added back. */
+    max-width: min(268px, calc((100vw - 365px) / 4));
+  }
+
+  /* "On this page": the heading in a 22px row with 8px under it, and
+   * 24px entry rows flush with the pane padding. The inner spans carry
+   * their own taller line heights, so they are pinned to the link's. */
+  .md-sidebar--secondary .md-nav__list {
+    row-gap: 0;
+  }
+
+  .md-sidebar--secondary .md-nav__link {
+    margin: 0;
+    padding: 4px 8px;
+    height: 24px; /* Poppins's font box exceeds the 16.25px line height */
+  }
+
+  .md-sidebar--secondary .md-nav__link .md-ellipsis,
+  .md-sidebar--secondary .md-nav__link .md-typeset {
+    font-size: 13px; /* Zensical's own `.md-nav__link .md-typeset` rule
+      pins this inner span to .7rem (14px at the 20px root) regardless of
+      the 13px already pinned on the outer <a> above, so the rendered text
+      was 14px, not 13px — the "right-nav font size" defect Jasper found. */
+    line-height: 16.25px;
+  }
+
+  .md-sidebar--secondary .md-nav__title {
+    margin: 0 0 8px;
+    padding: 0;
+    line-height: 21.6px;
+  }
+
+  /* The text column. The selector is Material's own (it adds a margin when
+   * both panes are present), so that this later rule wins at 1220px and up. */
+  [dir="ltr"] .md-sidebar--primary:not([hidden]) ~ .md-content > .md-content__inner {
+    width: min(720px, calc(100% - 48px));
+    max-width: none;
+    margin-left: auto;
+    margin-right: 24px;
+  }
+
+  /* Footer: under the text column's left edge. */
+  .md-footer-meta__inner {
+    padding-left: calc(300px + max(24px, min(100% - 1344px, 50% - 684px)));
+  }
+}
+
+/* The footer bar itself: transparent on the page colour, no top border
+ * (Starlight's page just ends with the copyright line). */
+.md-footer,
+.md-footer-meta {
+  background-color: transparent;
+}
+
+.md-footer {
+  border-top: none;
+}
+
+/* The content column's top padding: Starlight's content panel opens 24px
+ * under the header before the h1's own 16px margin. Zensical inserts an
+ * 8px spacer pseudo-element there; Starlight has none, so it goes. */
+.md-content__inner {
+  padding-top: 24px;
+}
+
+.md-content__inner::before {
+  display: none;
+}
