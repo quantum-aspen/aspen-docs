@@ -28,7 +28,17 @@ create() {
 }
 
 delete() {
-  pnpm exec wrangler preview delete --name "$1" --skip-confirmation
+  local name="$1" output
+  if output="$(pnpm exec wrangler preview delete --name "$name" --skip-confirmation 2>&1)"; then
+    printf '%s\n' "$output"
+  elif grep -q 'code: 10025' <<<"$output"; then
+    # 10025 is "Preview not found": the pull request never got a Preview, for
+    # example because its build failed. There is nothing to delete.
+    echo "No Preview named $name, so there is nothing to delete."
+  else
+    printf '%s\n' "$output" >&2
+    exit 1
+  fi
 }
 
 case "${1:-}" in
