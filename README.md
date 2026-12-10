@@ -16,7 +16,7 @@ request gets its own preview address.
 | --- | --- |
 | `aspen-docs` (this one) | The guides in `docs/`, the site configuration (`zensical.toml`), the theme (`overrides/`), the shared GitHub workflows, and one git submodule per library under `libs/python/`. |
 | `example-hello-world` | An example Python package, `hello_world`, documented with Google-style docstrings. It stands in for real ASPEN-NET code. |
-| `example-hello-friends` | A second example package, `hello_friends`, which uses `hello_world`'s `Greeting` type. It exists to show links from one library's API pages into another's. It is not on the site yet: it joins through `add-library` (see below). |
+| `example-hello-friends` | A second example package, `hello_friends`, which uses `hello_world`'s `Greeting` type. It exists to show links from one library's API pages into another's. |
 
 A git submodule is a pointer, stored in this repository, to an exact commit of
 another repository. Each library's submodule should point at one of its
@@ -99,9 +99,10 @@ single run-on row here.
    shows the whole file). From then on its pull requests build and preview the
    whole site with its pages in it, even before it is added here.
 2. Its first release notifies this repository, which runs
-   `mise run add-library <repository>` and opens an "Add <repository>" pull
-   request. A person reviews that pull request's preview and merges it; that
-   merge is where someone decides the library belongs on the site.
+   `mise run add-library <repository> --tag <release tag>` and opens a pull
+   request that adds the library ("feat: add <repository> (<release tag>)").
+   A person reviews that pull request's preview and merges it; that merge is
+   where someone decides the library belongs on the site.
 
 `add-library` can also be run by hand. It finds the package in `src/`, adds
 the submodule under `libs/python/<repository>` at the library's latest
