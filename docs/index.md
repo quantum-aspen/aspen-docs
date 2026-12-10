@@ -5,6 +5,11 @@ every ASPEN-NET Python library. For now it documents one small example
 library, `hello_world`, which turns a name into a greeting. It stands in for
 real ASPEN-NET code while the documentation setup is being built.
 
+!!! note "Preview test"
+
+    This note exists only on the pull request preview. It should not reach
+    the live site.
+
 <div class="grid cards" markdown>
 
 - **Getting started**
