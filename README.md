@@ -209,7 +209,9 @@ Previews are served at
 example `pr-12-aspen-docs…` for this repository's pull request 12 and
 `example-hello-world-pr-3-aspen-docs…` for a library's. Cloudflare marks
 `workers.dev` previews with a header that tells search engines not to index
-them. Preview addresses are public.
+them. Preview addresses are public. `preview_urls` in `wrangler.jsonc` turns
+these addresses on, and `wrangler preview` also needs the `previews` block
+there to run at all, even though it is empty.
 
 The move to `docs.quantum-aspen.net` should be one pull request with three
 changes:
