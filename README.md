@@ -139,22 +139,64 @@ build:
 
 ## Secrets and variables
 
-These should be set once for the whole quantum-aspen organization, so every
-library's workflow gets them without per-repository setup.
+The workflows read three organization secrets and one organization variable.
+Each is set once for the quantum-aspen organization, with access for all
+repositories rather than a selected list, so a new library repository gets
+them without anyone editing which repositories may use them.
 
 | Name | Kind | What it is |
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Organization secret | A Cloudflare API token that can edit Workers in the account that runs the site. |
 | `CLOUDFLARE_ACCOUNT_ID` | Organization secret | That Cloudflare account's ID. It is not written in `wrangler.jsonc`. |
-| `DOCS_APP_CLIENT_ID` | Organization variable | The client ID (not the numeric App ID) of the organization's GitHub App for documentation. A GitHub App is an account that workflows can act as; it is needed because a workflow's default token cannot act on another repository, and a pull request opened with that token would not start the checks. The workflows pass the client ID because `actions/create-github-app-token` deprecated its App ID input in version 3. |
-| `DOCS_APP_PRIVATE_KEY` | Organization secret | A private key of that GitHub App. |
+| `DOCS_APP_CLIENT_ID` | Organization variable | The client ID (not the numeric App ID) of the documentation GitHub App (see the next section). The workflows pass the client ID because `actions/create-github-app-token`, the action that makes the App's tokens, has deprecated its App ID input. |
+| `DOCS_APP_PRIVATE_KEY` | Organization secret | The App's private key. |
 
-The GitHub App should be installed on the organization with write access to
-contents and pull requests in `aspen-docs`: a library's release notice needs
-the first, and the pull requests that move or add a library need both.
+Every repository in the organization can read these, which is safe because
+of three limits:
+
+- The Cloudflare API token can edit Workers and nothing else, and only in the
+  one Cloudflare account that runs the site. That account, currently one
+  named aspen-net, holds only the documentation site.
+- The GitHub App is installed on `aspen-docs` only, so its tokens can act on
+  no other repository.
+- `main` in `aspen-docs` should have branch protection that requires a review
+  before a merge, so that a token made from the App's key cannot change the
+  live site on its own. It is not turned on yet.
 
 Pull requests from forks get no secrets. Their builds and checks still run;
 only the preview is skipped.
+
+## The GitHub App
+
+A GitHub App is an account that workflows can act as, with its own
+permissions, through short-lived tokens made from its private key. Two steps
+use a token from the organization's documentation App, `aspen-docs-bot`,
+because the token that GitHub gives every workflow run cannot do them:
+
+- A library's release notifies `aspen-docs` (the `notify-release` job in
+  `python-library.yml`). The default token can act only on the repository
+  whose workflow is running, so it cannot reach `aspen-docs`.
+- `aspen-docs` then opens the pull request that moves or adds the library
+  (the `library-released` job in `docs.yml`). A pull request opened with the
+  default token starts no workflows, so it would get no build, checks or
+  preview.
+
+The App needs read and write access to two repository permissions: Contents,
+to receive the release notice and push the pull request's branch, and Pull
+requests, to open the pull request. It is installed on `aspen-docs` only, and
+its pull requests appear as opened by `aspen-docs-bot`.
+
+The App's private key is kept only in the organization secret
+`DOCS_APP_PRIVATE_KEY`. GitHub can generate a new key at any time, so no other
+copy is needed. To replace the key:
+
+1. In the organization's settings, open Developer settings, then GitHub Apps,
+   and click Edit next to `aspen-docs-bot`. Generate a new private key there;
+   GitHub downloads it as a `.pem` file.
+2. Store it in the secret, keeping its access for all repositories:
+   `gh secret set DOCS_APP_PRIVATE_KEY --org quantum-aspen --visibility all < <file>.pem`.
+3. Delete the downloaded file, and delete the old key on the App's settings
+   page.
 
 ## Where the site lives
 
