@@ -207,8 +207,13 @@ category line up.
 - **Live reload after code edits.** The pinned Zensical release stops
   `serve` on the first rebuild after a Python source file changes ("Address
   already in use"). `dev` and `dev-with` restart it, so the page shows the
-  change after a reload. The restart loop in `scripts/zensical.sh` should go
-  once a Zensical release fixes this.
+  change after a reload. `SUPERVISE_RESTART_ON` in `scripts/zensical.sh`
+  should go once a Zensical release fixes this.
+- **Stopping servers.** Killing a `mise run` task does not stop the
+  processes it started, so `dev`, `dev-with` and `serve-built` run their
+  server through `scripts/lib/supervise.sh`. It stops the server when it gets
+  Ctrl-C, SIGTERM or SIGHUP, or when the `mise run` that started it (or a
+  library's `mise run docs` around it) goes away.
 - **actionlint.** `.github/actionlint.yaml` silences two messages that come
   from actionlint being older than GitHub's current features. Each entry says
   when it can go.
