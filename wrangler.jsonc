@@ -9,9 +9,9 @@
     "directory": "./site",
     "not_found_handling": "404-page"
   },
-  // The live site: https://aspen-docs.<account subdomain>.workers.dev/ until
+  // The live site: https://aspen-docs.aspen-net.workers.dev/ until
   // the move to docs.quantum-aspen.net (see the README).
   "workers_dev": true,
-  // Previews: https://<preview name>-aspen-docs.<account subdomain>.workers.dev/
+  // Previews: https://<preview name>-aspen-docs.aspen-net.workers.dev/
   "preview_urls": true
 }

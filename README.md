@@ -158,12 +158,11 @@ only the preview is skipped.
 ## Where the site lives
 
 While the setup is being developed, the live site is the Worker's own
-address, `https://aspen-docs.<account subdomain>.workers.dev/`. The account
-subdomain is not known yet, so `site_url` in `zensical.toml` holds a marked
-placeholder that should be replaced before the first deploy.
+address, `https://aspen-docs.aspen-net.workers.dev/`, in the aspen-net
+Cloudflare account. `site_url` in `zensical.toml` holds that address.
 
 Previews are served at
-`https://<preview name>-aspen-docs.<account subdomain>.workers.dev/`, for
+`https://<preview name>-aspen-docs.aspen-net.workers.dev/`, for
 example `pr-12-aspen-docs…` for this repository's pull request 12 and
 `example-hello-world-pr-3-aspen-docs…` for a library's. Cloudflare marks
 `workers.dev` previews with a header that tells search engines not to index
