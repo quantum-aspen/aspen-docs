@@ -8,7 +8,8 @@
 # it was. `serve` listens on localhost, port DOCS_PORT (default 8000).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-trap 'exit 130' INT TERM
+# shellcheck source=scripts/lib/supervise.sh
+source scripts/lib/supervise.sh
 
 config=zensical.toml
 if [[ -n "${DOCS_LIBRARY:-}" ]]; then
@@ -21,21 +22,17 @@ port_is_taken() {
   (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
 }
 
-# Zensical 0.1.6 exits with "Address already in use" on the first rebuild
-# after a Python source file changes, so serve is restarted until Ctrl-C.
-# Remove the loop once a Zensical release fixes it.
 serve() {
-  local port="${DOCS_PORT:-8000}" status
-  while true; do
-    if port_is_taken "$port"; then
-      echo "error: port $port is in use; set DOCS_PORT to use another" >&2
-      return 1
-    fi
-    uv run --locked zensical serve --dev-addr "localhost:$port" --config-file "$config" && return 0
-    status=$?
-    echo "zensical serve stopped (exit $status); restarting it" >&2
-    sleep 1
-  done
+  local port="${DOCS_PORT:-8000}"
+  if port_is_taken "$port"; then
+    echo "error: port $port is in use; set DOCS_PORT to use another" >&2
+    return 1
+  fi
+  # Zensical 0.1.6 exits with status 1 ("Address already in use") on the
+  # first rebuild after a Python source file changes, so it is restarted.
+  # Remove SUPERVISE_RESTART_ON once a Zensical release fixes it.
+  SUPERVISE_RESTART_ON=1 supervise \
+    uv run --locked zensical serve --dev-addr "localhost:$port" --config-file "$config"
 }
 
 if [[ "${1:-}" == serve ]]; then

@@ -33,7 +33,7 @@ run = [{ task = "build" }, { task = "check-links" }]
 [tasks.serve-built]
 description = "Build, then serve site/ through wrangler dev, as Cloudflare serves it (port: DOCS_PORT, default 8787)"
 depends = ["build", "node-deps"]
-run = "pnpm exec wrangler dev --ip 127.0.0.1 --port \"${DOCS_PORT:-8787}\" --show-interactive-dev-session=false"
+run = "scripts/serve-built.sh"
 
 [tasks.dev-with]
 description = "Serve the site with a local library checkout in place of its pinned release (port: DOCS_PORT)"
