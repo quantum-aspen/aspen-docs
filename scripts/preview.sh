@@ -18,7 +18,9 @@ create() {
     exit 1
   fi
   printf '%s\n' "$output" >&2
-  url="$(printf '%s' "$output" | jq -er '.preview.urls[0]')"
+  # wrangler prints its asset upload progress before the JSON, so read from
+  # the first line that opens the JSON object.
+  url="$(printf '%s\n' "$output" | sed -n '/^{/,$p' | jq -er '.preview.urls[0]')"
   echo "$url"
   if [[ -n "${GITHUB_OUTPUT:-}" ]]; then
     echo "url=$url" >>"$GITHUB_OUTPUT"
