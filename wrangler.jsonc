@@ -13,5 +13,8 @@
   // the move to docs.quantum-aspen.net (see the README).
   "workers_dev": true,
   // Previews: https://<preview name>-aspen-docs.aspen-net.workers.dev/
-  "preview_urls": true
+  "preview_urls": true,
+  // wrangler preview refuses to run without this block. It is empty because
+  // the site has no bindings or variables that Previews need to change.
+  "previews": {}
 }
