@@ -11,7 +11,12 @@ cd "$(dirname "$0")/.."
 create() {
   local name="$1" output url
   [[ -d site ]] || { echo "error: no site/ folder; run \`mise run build\` first" >&2; exit 1; }
-  output="$(pnpm exec wrangler preview --name "$name" --json)"
+  # With --json, wrangler reports errors on standard output too, so print what
+  # it said before stopping; otherwise a failure leaves no message in the log.
+  if ! output="$(pnpm exec wrangler preview --name "$name" --json)"; then
+    printf '%s\n' "$output" >&2
+    exit 1
+  fi
   printf '%s\n' "$output" >&2
   url="$(printf '%s' "$output" | jq -er '.preview.urls[0]')"
   echo "$url"
