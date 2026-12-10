@@ -63,6 +63,7 @@ permalink = true
 [project.plugins.api-autonav]
 modules = [
   "libs/python/example-hello-world/src/hello_world",
+  "libs/python/example-hello-friends/src/hello_friends",
 ]
 nav_section_title = "API reference"
 api_root_uri = "api"
@@ -71,6 +72,7 @@ api_root_uri = "api"
 # Where the docstring reader finds each library's packages.
 paths = [
   "libs/python/example-hello-world/src",
+  "libs/python/example-hello-friends/src",
 ]
 # Objects from outside ASPEN-NET resolve through their own inventories.
 inventories = ["https://docs.python.org/3/objects.inv"]
