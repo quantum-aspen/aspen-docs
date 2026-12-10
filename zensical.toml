@@ -84,3 +84,9 @@ show_signature_annotations = true
 separate_signature = true
 signature_crossrefs = true
 merge_init_into_class = true
+
+[project.plugins.mkdocstrings.handlers.python.options.docstring_options]
+# A Returns or Yields section is one description, so a description that wraps
+# onto an unindented second line stays one row. Without this, every
+# unindented line starts a new return value.
+returns_multiple_items = false
