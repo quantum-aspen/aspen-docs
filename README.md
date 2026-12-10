@@ -78,6 +78,22 @@ fails `mise run check`, and restores the files.
 A library can join if it follows the shared conventions: one package under
 `src/<package>/`, Google-style docstrings, and release tags named `vX.Y.Z`.
 
+The site reads a docstring's `Returns:` or `Yields:` section as one
+description, set by `returns_multiple_items = false` in `zensical.toml`, so a
+description may wrap onto unindented lines. A function that returns several
+values should describe them as a list inside that one description:
+
+```python
+    Returns:
+        The two parts of the greeting, in order:
+
+        - the salutation, such as `"Hello"`;
+        - the name, such as `"Ada"`.
+```
+
+Google's other form, one `name: description` line per value, renders as a
+single run-on row here.
+
 1. The library adds a short workflow, `.github/workflows/docs.yml`, that calls
    this repository's `python-library.yml` (the comment at the top of that file
    shows the whole file). From then on its pull requests build and preview the
@@ -129,7 +145,7 @@ library's workflow gets them without per-repository setup.
 | --- | --- | --- |
 | `CLOUDFLARE_API_TOKEN` | Organization secret | A Cloudflare API token that can edit Workers in the account that runs the site. |
 | `CLOUDFLARE_ACCOUNT_ID` | Organization secret | That Cloudflare account's ID. It is not written in `wrangler.jsonc`. |
-| `DOCS_APP_CLIENT_ID` | Organization variable | The client ID of the organization's GitHub App for documentation. A GitHub App is an account that workflows can act as; it is needed because a workflow's default token cannot act on another repository, and a pull request opened with that token would not start the checks. |
+| `DOCS_APP_CLIENT_ID` | Organization variable | The client ID (not the numeric App ID) of the organization's GitHub App for documentation. A GitHub App is an account that workflows can act as; it is needed because a workflow's default token cannot act on another repository, and a pull request opened with that token would not start the checks. The workflows pass the client ID because `actions/create-github-app-token` deprecated its App ID input in version 3. |
 | `DOCS_APP_PRIVATE_KEY` | Organization secret | A private key of that GitHub App. |
 
 The GitHub App should be installed on the organization with write access to
